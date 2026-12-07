@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import apiClient from '../api/apiClient';
 import {
   refreshRequest,
@@ -48,6 +49,7 @@ export const AppProvider = ({ children }) => {
     setCompany(data.company ?? null);
     setPendingCompanies(null);
     setIsAuthenticated(true);
+    apiClient.setCompanyId(data.company?.companyId ?? null);
   };
 
   const limpiarSesion = () => {
@@ -56,6 +58,7 @@ export const AppProvider = ({ children }) => {
     setCompany(null);
     setPendingCompanies(null);
     setIsAuthenticated(false);
+    apiClient.setCompanyId(null);
   };
 
   /**
@@ -70,11 +73,17 @@ export const AppProvider = ({ children }) => {
       .finally(() => setAuthLoading(false));
   }, []);
 
-  /** Si el refresco automático de una petición fallida no puede renovar la sesión, se cierra del todo. */
+  /**
+   * Si el refresco automático de una petición fallida no puede renovar la sesión,
+   * se cierra del todo. Un 403 muestra un aviso (la petición sigue fallando).
+   */
   useEffect(() => {
     apiClient.onSessionExpired = () => limpiarSesion();
+    apiClient.onForbidden = () =>
+      toast.error('No tienes permiso para esta acción.');
     return () => {
       apiClient.onSessionExpired = null;
+      apiClient.onForbidden = null;
     };
   }, []);
 
