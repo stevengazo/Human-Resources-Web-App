@@ -7,7 +7,7 @@ import TextInput from '../TextInput';
 import PrimaryButton from '../PrimaryButton';
 import SecondaryButton from '../SecondaryButton';
 
-const CertificationEdit = ({ item, OnClose }) => {
+const CertificationEdit = ({ item, OnClose, OnUpdate }) => {
   const [loading, setLoading] = useState(false);
 
   const [form, setForm] = useState({
@@ -38,7 +38,6 @@ const CertificationEdit = ({ item, OnClose }) => {
       await certificationApi.updateCertification(form.certificationId, form);
 
       toast.success('Certificación actualizada correctamente');
-      // eslint-disable-next-line no-undef -- bug conocido: OnUpdate no está declarado como prop (el padre pasa OnUpdate). Corregir en un cambio aparte
       OnUpdate?.();
     } catch (error) {
       console.error(error);
