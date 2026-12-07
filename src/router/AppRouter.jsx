@@ -7,6 +7,7 @@ import {
 } from 'react-router-dom';
 import MainLayout from '../layouts/MainLayout';
 import ManagerLayout from '../layouts/ManagerLayout';
+import ProtectedRoute from './ProtectedRoute';
 import PublicLayout from '../layouts/PublicLayout';
 
 // Sitio público (marketing)
@@ -79,7 +80,13 @@ const AppRouter = () => {
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/invite/:token" element={<AcceptInvitePage />} />
         {/* Rutas privadas con layout - Empleados */}
-        <Route element={<MainLayout />}>
+        <Route
+          element={
+            <ProtectedRoute>
+              <MainLayout />
+            </ProtectedRoute>
+          }
+        >
           <Route path="/my-profile" element={<MyProfilePage />} />
           <Route path="/my-kpis" element={<MyKPIs />} />
           <Route path="/my-comissions" element={<MyCommissionsPage />} />
