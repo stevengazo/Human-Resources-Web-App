@@ -7,6 +7,7 @@ import { useAppContext } from '../context/AppContext';
 import { myCompaniesRequest } from '../api/authApi';
 import { acceptInviteLoggedInRequest } from '../api/invitationsApi';
 import Logo from '../Components/Logo';
+import { anunciarCambioDeEmpresa } from '../utils/companyChannel';
 
 /**
  * `AcceptInvitePage` deja acá el token cuando el correo invitado ya tenía
@@ -109,6 +110,7 @@ const SelectCompanyPage = () => {
     setEntrando(companyId);
     try {
       await selectCompany(companyId);
+      anunciarCambioDeEmpresa(companyId);
       navigate('/my-profile');
     } catch (err) {
       console.error(err);
@@ -122,7 +124,8 @@ const SelectCompanyPage = () => {
     setError('');
     setGuardandoNueva(true);
     try {
-      await createCompany(nombreNueva);
+      const data = await createCompany(nombreNueva);
+      anunciarCambioDeEmpresa(data?.company?.companyId);
       navigate('/my-profile');
     } catch (err) {
       console.error(err);

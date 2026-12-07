@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 
 import { useAppContext } from '../../context/AppContext';
 import { myCompaniesRequest } from '../../api/authApi';
+import { anunciarCambioDeEmpresa } from '../../utils/companyChannel';
 
 /**
  * Cambiar de espacio de trabajo sin cerrar sesión — el mismo selector de
@@ -57,6 +58,7 @@ const CompanySwitcher = ({ dark = false }) => {
     setCambiando(true);
     try {
       await selectCompany(companyId);
+      anunciarCambioDeEmpresa(companyId);
       window.location.href = '/my-profile';
     } catch (error) {
       console.error(error);
