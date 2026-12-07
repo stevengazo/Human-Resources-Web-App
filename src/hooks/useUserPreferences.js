@@ -9,20 +9,40 @@ import useTheme from './useTheme';
 /** Tabla con la que se referencia la imagen de fondo del perfil en `Files`. */
 export const TABLA_FONDO = 'ProfileBackground';
 
-const CLAVE_CACHE = 'rh:prefs';
+/**
+ * Caché de anti-parpadeo, separada por empresa: las preferencias del servidor
+ * son por usuario y empresa, así que lo guardado de una empresa no debe
+ * aplicarse en otra. Clave: `rh:prefs:<companyId>`.
+ */
+const PREFIJO_CACHE = 'rh:prefs:';
+/** Clave global de la versión anterior; se borra en cuanto se monta el hook. */
+const CLAVE_CACHE_GLOBAL_ANTIGUA = 'rh:prefs';
 
-const leerCache = () => {
+const claveCache = (companyId) => `${PREFIJO_CACHE}${companyId}`;
+
+/** Quita la caché global antigua. Es idempotente: tras la primera vez no hace nada. */
+export const limpiarCacheGlobalAntigua = () => {
   try {
-    return JSON.parse(localStorage.getItem(CLAVE_CACHE) || 'null');
+    localStorage.removeItem(CLAVE_CACHE_GLOBAL_ANTIGUA);
+  } catch {
+    /* modo privado */
+  }
+};
+
+const leerCache = (companyId) => {
+  if (companyId == null) return null;
+  try {
+    return JSON.parse(localStorage.getItem(claveCache(companyId)) || 'null');
   } catch {
     return null;
   }
 };
 
-const guardarCache = (p) => {
+const guardarCache = (companyId, p) => {
+  if (companyId == null) return;
   try {
-    if (p) localStorage.setItem(CLAVE_CACHE, JSON.stringify(p));
-    else localStorage.removeItem(CLAVE_CACHE);
+    if (p) localStorage.setItem(claveCache(companyId), JSON.stringify(p));
+    else localStorage.removeItem(claveCache(companyId));
   } catch {
     /* modo privado */
   }
@@ -52,10 +72,11 @@ const aplicarAcento = (hex) => {
 /* ------------------------------------------------------------------
    Store mínimo compartido: la personalización es una sola por sesión,
    así que el loader de `App`, "Mi perfil" y el panel de personalización
-   ven todos el mismo estado.
+   ven todos el mismo estado. Se rellena desde la caché de la empresa
+   activa al montar (ver el efecto del hook).
    ------------------------------------------------------------------ */
 const suscriptores = new Set();
-let estado = { prefs: leerCache(), fondo: null, cargando: true, guardando: false };
+let estado = { prefs: null, fondo: null, cargando: true, guardando: false };
 
 const emitir = (parcial) => {
   estado = { ...estado, ...parcial };
@@ -72,18 +93,24 @@ const instantanea = () => estado;
  *
  * Se monta una vez en `App` (para aplicar el tema al entrar) y también en la
  * pantalla de "Mi perfil" (para editarla); comparten el store de arriba y la
- * caché de `localStorage`, que solo evita el parpadeo inicial.
+ * caché de `localStorage` por empresa, que solo evita el parpadeo inicial.
  */
 export const useUserPreferences = () => {
-  const { user } = useAppContext();
+  const { user, company } = useAppContext();
   const userId = user?.id;
+  const companyId = company?.companyId ?? null;
   const { tema, modo, setTema, setModo } = useTheme();
 
   const { prefs, fondo, cargando, guardando } = useSyncExternalStore(
     suscribir,
     instantanea
   );
-  const aplicadoInicial = useRef(false);
+
+  /**
+   * Empresa vigente. Una respuesta que llega después de cambiar de empresa no
+   * debe escribirse en la caché ni en el store de la nueva.
+   */
+  const companyRef = useRef(companyId);
 
   const aplicar = useCallback(
     (p) => {
@@ -100,15 +127,17 @@ export const useUserPreferences = () => {
       emitir({ cargando: false });
       return;
     }
+    const companiaSolicitada = companyId;
     emitir({ cargando: true });
     try {
       const [prefRes, fondoRes] = await Promise.allSettled([
         userPreferencesApi.getForUser(userId),
         FileApi.getByReference(TABLA_FONDO, userId),
       ]);
+      if (companyRef.current !== companiaSolicitada) return;
 
       const p = prefRes.status === 'fulfilled' ? prefRes.value?.data ?? null : null;
-      guardarCache(p);
+      guardarCache(companiaSolicitada, p);
 
       const archivos =
         fondoRes.status === 'fulfilled' && Array.isArray(fondoRes.value)
@@ -124,17 +153,22 @@ export const useUserPreferences = () => {
       console.error('No se pudieron cargar las preferencias', e);
       emitir({ cargando: false });
     }
-  }, [userId, aplicar]);
+  }, [userId, companyId, aplicar]);
 
   useEffect(() => {
-    const cache = leerCache();
-    if (cache && !aplicadoInicial.current) {
-      aplicar(cache);
-      aplicadoInicial.current = true;
-    }
+    companyRef.current = companyId;
+  }, [companyId]);
+
+  // Al entrar o cambiar de empresa: se toma la caché de ESA empresa (o nada),
+  // y después se pide al servidor.
+  useEffect(() => {
+    limpiarCacheGlobalAntigua();
+    const cache = leerCache(companyId);
+    emitir({ prefs: cache });
+    if (cache) aplicar(cache);
     cargar();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userId]);
+  }, [userId, companyId]);
 
   // Mantiene vivo el override de acento aunque cambie el tema o el modo.
   useEffect(() => {
@@ -157,7 +191,7 @@ export const useUserPreferences = () => {
         };
         const res = await userPreferencesApi.saveForUser(userId, dto);
         const nuevo = res?.data ?? dto;
-        guardarCache(nuevo);
+        guardarCache(companyId, nuevo);
         emitir({ prefs: nuevo, guardando: false });
         aplicar(nuevo);
         return nuevo;
@@ -166,7 +200,7 @@ export const useUserPreferences = () => {
         throw e;
       }
     },
-    [userId, prefs, tema, modo, aplicar]
+    [userId, companyId, prefs, tema, modo, aplicar]
   );
 
   const subirFondo = useCallback(
