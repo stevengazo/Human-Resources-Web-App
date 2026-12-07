@@ -1,10 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-import { Building2, Check, ChevronDown } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Building2, Check, ChevronDown, Plus } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 import { useAppContext } from '../../context/AppContext';
-import { myCompaniesRequest } from '../../api/authApi';
+import useMisEmpresas from '../../hooks/useMisEmpresas';
 import { anunciarCambioDeEmpresa } from '../../utils/companyChannel';
+import { destinoTrasCambiarEmpresa } from '../../utils/companyRedirect';
+
+/** Recarga completa hacia `ruta` (ver nota del componente). */
+const irA = (ruta) => {
+  window.location.href = ruta;
+};
 
 /**
  * Cambiar de espacio de trabajo sin cerrar sesión — el mismo selector de
@@ -14,14 +21,19 @@ import { anunciarCambioDeEmpresa } from '../../utils/companyChannel';
  * páginas guardan en su propio estado datos de la empresa activa (planilla,
  * empleados, KPIs...) sin escuchar cambios de `company` en `AppContext`, y
  * un simple `navigate` los dejaría mostrando datos de la empresa anterior.
+ *
+ * "Crear empresa" lleva a `/select-company`, donde ya está el flujo de alta.
  */
 const CompanySwitcher = ({ dark = false }) => {
   const { company, selectCompany } = useAppContext();
+  const navigate = useNavigate();
   const [abierto, setAbierto] = useState(false);
-  const [empresas, setEmpresas] = useState(null);
-  const [cargando, setCargando] = useState(false);
+  const { empresas, cargando, fallo, cargar } = useMisEmpresas();
   const [cambiando, setCambiando] = useState(false);
   const ref = useRef(null);
+
+  /** Empresas distintas de la activa: si no hay ninguna, el selector no tiene a dónde ir. */
+  const otras = (empresas ?? []).filter((c) => c.companyId !== company?.companyId);
 
   useEffect(() => {
     if (!abierto) return;
@@ -33,20 +45,15 @@ const CompanySwitcher = ({ dark = false }) => {
     return () => document.removeEventListener('mousedown', alClicar);
   }, [abierto]);
 
-  const abrir = async () => {
+  const abrir = () => {
     setAbierto((v) => !v);
     if (empresas || cargando) return;
+    cargar();
+  };
 
-    setCargando(true);
-    try {
-      const { data } = await myCompaniesRequest();
-      setEmpresas(Array.isArray(data) ? data : []);
-    } catch (error) {
-      console.error(error);
-      toast.error('No se pudieron cargar tus empresas.');
-    } finally {
-      setCargando(false);
-    }
+  const crearEmpresa = () => {
+    setAbierto(false);
+    navigate('/select-company');
   };
 
   const cambiar = async (companyId) => {
@@ -57,9 +64,15 @@ const CompanySwitcher = ({ dark = false }) => {
 
     setCambiando(true);
     try {
-      await selectCompany(companyId);
+      // La sesión nueva trae los roles de esa empresa: de ellos depende a dónde ir.
+      const sesion = await selectCompany(companyId);
       anunciarCambioDeEmpresa(companyId);
-      window.location.href = '/my-profile';
+      irA(
+        destinoTrasCambiarEmpresa({
+          roles: sesion?.user?.roles,
+          rutaActual: window.location.pathname,
+        }),
+      );
     } catch (error) {
       console.error(error);
       toast.error('No se pudo cambiar de empresa.');
@@ -106,9 +119,15 @@ const CompanySwitcher = ({ dark = false }) => {
             <p className="px-4 py-3 text-sm text-ink-muted">Cargando…</p>
           )}
 
-          {!cargando && (empresas ?? []).length === 0 && (
+          {!cargando && fallo && (
             <p className="px-4 py-3 text-sm text-ink-muted">
               No se pudo cargar la lista.
+            </p>
+          )}
+
+          {!cargando && !fallo && empresas && otras.length === 0 && (
+            <p className="px-4 py-3 text-sm text-ink-muted">
+              Solo perteneces a esta empresa.
             </p>
           )}
 
@@ -139,6 +158,25 @@ const CompanySwitcher = ({ dark = false }) => {
                 </span>
               </button>
             ))}
+
+          {!cargando && (
+            <div className="border-t border-stroke-soft">
+              <button
+                type="button"
+                role="menuitem"
+                disabled={cambiando}
+                onClick={crearEmpresa}
+                className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-sm
+                           font-medium text-brand transition-colors hover:bg-canvas
+                           disabled:opacity-60"
+              >
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center">
+                  <Plus size={15} />
+                </span>
+                Crear empresa
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>
