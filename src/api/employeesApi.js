@@ -82,7 +82,9 @@ const EmployeeApi = {
   /**
    * deleteEmployee
    * =====================================================
-   * Elimina un empleado del sistema.
+   * Quita al empleado de la empresa activa. Es equivalente a
+   * `deactivateEmployee`: la cuenta y el historial se conservan y la persona
+   * sigue listada con `isActive = false`. La interfaz usa `deactivateEmployee`.
    *
    * Endpoint:
    *  DELETE /api/Employee/{id}

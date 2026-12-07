@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Mail, RefreshCw, Send, X } from 'lucide-react';
 
@@ -11,16 +11,22 @@ import {
 } from '../../api/invitationsApi';
 import { useConfirm } from '../../hooks/useConfirm';
 import { mensajeDeError } from '../../utils/apiError';
+import { copiarAlPortapapeles } from '../../utils/portapapeles';
 import SecondaryButton from '../SecondaryButton';
 import PrimaryButton from '../PrimaryButton';
+import Badge from '../Badge';
 import { fieldClasses } from '../atoms/fieldClasses';
 
-const ESTILO_ESTADO = {
-  Pendiente: 'border-amber-200 bg-amber-50 text-amber-700',
-  Aceptada: 'border-green-200 bg-green-50 text-green-700',
-  Revocada: 'border-stroke-soft bg-surface-alt text-ink-muted',
-  Vencida: 'border-stroke-soft bg-surface-alt text-ink-muted',
+/** Variante del distintivo de cada estado (los colores viven en `Badge`). */
+const VARIANTE_ESTADO = {
+  Pendiente: 'warning',
+  Aceptada: 'success',
+  Revocada: 'default',
+  Vencida: 'default',
 };
+
+/** Se puede reenviar una invitación viva o vencida: el reenvío genera un link nuevo. */
+const puedeReenviar = (estado) => estado === 'Pendiente' || estado === 'Vencida';
 
 const formatFecha = (iso) =>
   iso ? new Date(iso).toLocaleDateString('es-CR', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
@@ -28,6 +34,10 @@ const formatFecha = (iso) =>
 /**
  * Invitar un correo a la empresa activa — estilo Bitrix24: se manda un link
  * de un solo uso que vence en 7 días (`InvitationsController`).
+ *
+ * Si el correo no sale, el link se copia y se muestra en un campo de solo
+ * lectura para compartirlo a mano. Solo se dice "copiado" cuando el navegador
+ * confirmó la copia.
  */
 const CompanyInvitations = () => {
   const { confirm, dialog } = useConfirm();
@@ -41,6 +51,10 @@ const CompanyInvitations = () => {
   const [enviando, setEnviando] = useState(false);
 
   const [accionando, setAccionando] = useState(null); // id en curso (reenviar/revocar)
+
+  /** Link que hay que compartir a mano: { url, destinatario, copiado } | null. */
+  const [enlace, setEnlace] = useState(null);
+  const inputEnlaceRef = useRef(null);
 
   const cargar = useCallback(async () => {
     setCargando(true);
@@ -63,25 +77,48 @@ const CompanyInvitations = () => {
     cargar();
   }, [cargar]);
 
-  /** Copia el link al portapapeles; si falla el correo es la única forma de compartir la invitación. */
-  const avisarResultado = (inviteLink, emailEnviado, mensajeExito) => {
+  /**
+   * Tras crear o reenviar: si el correo salió, basta el aviso. Si no, se copia
+   * el link y se muestra para compartirlo a mano.
+   */
+  const avisarResultado = async (inviteLink, emailEnviado, mensajeExito, destinatario) => {
     if (emailEnviado) {
+      setEnlace(null);
       toast.success(mensajeExito);
       return;
     }
-    navigator.clipboard?.writeText(inviteLink).catch(() => {});
+
+    const copiado = await copiarAlPortapapeles(inviteLink);
+    setEnlace({ url: inviteLink, destinatario, copiado });
     toast.error(
-      'No se pudo enviar el correo (revisa Configuración → Correo de salida). Se copió el link al portapapeles para compartirlo a mano.',
+      copiado
+        ? 'No se pudo enviar el correo (revisa Configuración → Correo de salida). El link quedó copiado al portapapeles para compartirlo a mano.'
+        : 'No se pudo enviar el correo ni copiar el link. Cópialo a mano desde el campo de abajo.',
       { duration: 6000 }
     );
+  };
+
+  /** Copia el link del panel; el "copiado" solo se muestra si el navegador lo confirmó. */
+  const copiarEnlace = async () => {
+    if (!enlace) return;
+    const copiado = await copiarAlPortapapeles(enlace.url);
+    if (copiado) {
+      setEnlace((actual) => actual && { ...actual, copiado: true });
+      toast.success('Link copiado al portapapeles');
+      return;
+    }
+    toast.error('No se pudo copiar. Selecciona el link y cópialo a mano.');
+    inputEnlaceRef.current?.focus();
+    inputEnlaceRef.current?.select();
   };
 
   const handleInvitar = async (e) => {
     e.preventDefault();
     setEnviando(true);
+    const destinatario = email;
     try {
       const { data } = await createInvitationRequest({ email, role });
-      avisarResultado(data.inviteLink, data.emailEnviado, `Invitación enviada a ${email}`);
+      await avisarResultado(data.inviteLink, data.emailEnviado, `Invitación enviada a ${destinatario}`, destinatario);
       setEmail('');
       setRole('');
       cargar();
@@ -92,11 +129,11 @@ const CompanyInvitations = () => {
     }
   };
 
-  const handleReenviar = async (id) => {
-    setAccionando(id);
+  const handleReenviar = async (invitacion) => {
+    setAccionando(invitacion.companyInvitationId);
     try {
-      const { data } = await resendInvitationRequest(id);
-      avisarResultado(data.inviteLink, data.emailEnviado, 'Invitación reenviada');
+      const { data } = await resendInvitationRequest(invitacion.companyInvitationId);
+      await avisarResultado(data.inviteLink, data.emailEnviado, 'Invitación reenviada', invitacion.email);
       cargar();
     } catch (error) {
       toast.error(mensajeDeError(error, 'No se pudo reenviar la invitación.'));
@@ -106,11 +143,11 @@ const CompanyInvitations = () => {
   };
 
   const handleRevocar = async (invitacion) => {
-    const ok = await confirm({
+    await confirm({
       title: 'Revocar invitación',
       message: `¿Cancelar la invitación a ${invitacion.email}? El link dejará de funcionar.`,
       confirmLabel: 'Revocar',
-      tone: 'destructive',
+      tone: 'danger',
       onConfirm: async () => {
         try {
           await revokeInvitationRequest(invitacion.companyInvitationId);
@@ -121,7 +158,6 @@ const CompanyInvitations = () => {
         }
       },
     });
-    if (ok === false) return;
   };
 
   return (
@@ -141,10 +177,11 @@ const CompanyInvitations = () => {
         className="flex flex-wrap items-end gap-3 rounded-xl border border-stroke-soft bg-surface p-4"
       >
         <div className="min-w-48 flex-1">
-          <label className="mb-1 block text-xs font-medium text-ink-secondary">Correo</label>
+          <label htmlFor="invitacion-correo" className="mb-1 block text-xs font-medium text-ink-secondary">Correo</label>
           <div className="relative">
             <Mail size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted" />
             <input
+              id="invitacion-correo"
               type="email"
               required
               value={email}
@@ -156,8 +193,9 @@ const CompanyInvitations = () => {
         </div>
 
         <div className="w-40">
-          <label className="mb-1 block text-xs font-medium text-ink-secondary">Rol</label>
+          <label htmlFor="invitacion-rol" className="mb-1 block text-xs font-medium text-ink-secondary">Rol</label>
           <select
+            id="invitacion-rol"
             value={role}
             onChange={(e) => setRole(e.target.value)}
             className={fieldClasses({ className: 'h-9' })}
@@ -178,6 +216,36 @@ const CompanyInvitations = () => {
           {enviando ? 'Enviando…' : 'Invitar'}
         </PrimaryButton>
       </form>
+
+      {enlace && (
+        <section
+          aria-label="Link de invitación"
+          className="space-y-3 rounded-xl border border-stroke-soft bg-surface p-4"
+        >
+          <p className="text-sm text-ink-secondary">
+            {enlace.copiado
+              ? 'El link quedó en el portapapeles. Si el correo no llegó, compártelo con '
+              : 'Comparte este link a mano con '}
+            <span className="font-semibold text-ink">{enlace.destinatario}</span>.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <label htmlFor="invitacion-enlace" className="sr-only">Link de invitación</label>
+            <input
+              id="invitacion-enlace"
+              ref={inputEnlaceRef}
+              type="text"
+              readOnly
+              value={enlace.url}
+              onFocus={(e) => e.target.select()}
+              className={fieldClasses({ className: 'h-9 min-w-64 flex-1 font-mono text-xs' })}
+            />
+            <PrimaryButton onClick={copiarEnlace}>
+              {enlace.copiado ? 'Copiado' : 'Copiar link'}
+            </PrimaryButton>
+            <SecondaryButton onClick={() => setEnlace(null)}>Cerrar</SecondaryButton>
+          </div>
+        </section>
+      )}
 
       {cargando ? (
         <div className="space-y-2">
@@ -210,34 +278,34 @@ const CompanyInvitations = () => {
                   <td className="px-4 py-2 text-ink-secondary">{inv.invitedBy ?? '—'}</td>
                   <td className="px-4 py-2 text-ink-secondary">{formatFecha(inv.expiresAt)}</td>
                   <td className="px-4 py-2">
-                    <span
-                      className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${ESTILO_ESTADO[inv.status] ?? ESTILO_ESTADO.Revocada}`}
-                    >
-                      {inv.status}
-                    </span>
+                    <Badge variant={VARIANTE_ESTADO[inv.status] ?? 'default'}>{inv.status}</Badge>
                   </td>
                   <td className="px-4 py-2 text-right">
-                    {inv.status === 'Pendiente' && (
-                      <div className="flex justify-end gap-1">
+                    <div className="flex justify-end gap-1">
+                      {puedeReenviar(inv.status) && (
                         <SecondaryButton
-                          onClick={() => handleReenviar(inv.companyInvitationId)}
+                          onClick={() => handleReenviar(inv)}
                           disabled={accionando !== null}
                           title="Reenviar"
+                          aria-label={`Reenviar invitación a ${inv.email}`}
                         >
                           <RefreshCw
                             size={14}
                             className={accionando === inv.companyInvitationId ? 'animate-spin' : undefined}
                           />
                         </SecondaryButton>
+                      )}
+                      {inv.status === 'Pendiente' && (
                         <SecondaryButton
                           onClick={() => handleRevocar(inv)}
                           disabled={accionando !== null}
                           title="Revocar"
+                          aria-label={`Revocar invitación a ${inv.email}`}
                         >
                           <X size={14} />
                         </SecondaryButton>
-                      </div>
-                    )}
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))}
