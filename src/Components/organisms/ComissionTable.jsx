@@ -20,11 +20,6 @@ const tableVariants = {
   },
 };
 
-const rowVariants = {
-  hidden: { opacity: 0, y: 6 },
-  visible: { opacity: 1, y: 0 },
-};
-
 const ComissionTable = ({ comissions = [], onView }) => {
   if (!comissions.length) {
     return (
@@ -58,7 +53,6 @@ const ComissionTable = ({ comissions = [], onView }) => {
         {comissions.map((c) => (
           <tr
             key={c.comissionId}
-            variants={rowVariants}
             className="border-b border-stroke-soft transition-colors hover:bg-canvas"
           >
             <td className="p-3">{c.comissionId}</td>

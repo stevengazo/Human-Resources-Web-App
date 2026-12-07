@@ -4,6 +4,7 @@ import { Ban, CheckCircle2, FileEdit, Wallet } from 'lucide-react';
  * Estados de una planilla y su presentación.
  * El backend los guarda como texto; `Borrador` es el valor por omisión.
  */
+// eslint-disable-next-line react-refresh/only-export-components -- constante exportada junto al componente; moverla implica tocar sus importadores (deuda de Fast Refresh)
 export const PAYROLL_STATUS = {
   DRAFT: 'Borrador',
   APPROVED: 'Aprobada',
@@ -35,6 +36,7 @@ const ESTILOS = {
 };
 
 /** Una planilla solo se edita mientras es borrador. */
+// eslint-disable-next-line react-refresh/only-export-components -- constante exportada junto al componente; moverla implica tocar sus importadores (deuda de Fast Refresh)
 export const esPlanillaEditable = (status) =>
   !status || status === PAYROLL_STATUS.DRAFT;
 

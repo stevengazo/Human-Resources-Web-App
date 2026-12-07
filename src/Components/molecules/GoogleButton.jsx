@@ -16,7 +16,9 @@ const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 const GoogleButton = ({ onCredential, text = 'continue_with' }) => {
   const containerRef = useRef(null);
   const onCredentialRef = useRef(onCredential);
-  onCredentialRef.current = onCredential;
+  useEffect(() => {
+    onCredentialRef.current = onCredential;
+  }, [onCredential]);
 
   useEffect(() => {
     if (!clientId || !containerRef.current) return;

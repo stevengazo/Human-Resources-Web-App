@@ -63,7 +63,7 @@ const ComissionAdd = ({ userId, author, onAdded }) => {
       }));
 
       onAdded && onAdded();
-    } catch (err) {
+    } catch {
       setError('Error al guardar la comisión');
     } finally {
       setLoading(false);

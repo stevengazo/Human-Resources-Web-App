@@ -75,7 +75,7 @@ const EmployeeOrgChartPanel = ({ employee }) => {
           Este colaborador no tiene departamento asignado.
         </p>
         <p className="text-xs">
-          Asígnaselo en "Editar información" para ubicarlo en el organigrama.
+          Asígnaselo en &quot;Editar información&quot; para ubicarlo en el organigrama.
         </p>
       </div>
     );

@@ -1,7 +1,7 @@
 import { Search, X } from 'lucide-react';
 import { motion } from 'framer-motion';
 
-const SearchEmployee = ({ value, onChange, onClear }) => {
+const SearchEmployee = ({ value, onChange }) => {
   return (
     <motion.div
       initial={{ opacity: 0, y: 8 }}

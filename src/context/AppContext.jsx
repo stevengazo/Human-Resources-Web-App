@@ -174,6 +174,7 @@ export const AppProvider = ({ children }) => {
  * useAppContext
  * =====================================================
  */
+// eslint-disable-next-line react-refresh/only-export-components -- constante exportada junto al componente; moverla implica tocar sus importadores (deuda de Fast Refresh)
 export const useAppContext = () => {
   const context = useContext(AppContext);
 

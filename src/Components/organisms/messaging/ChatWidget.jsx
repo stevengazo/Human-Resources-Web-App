@@ -46,6 +46,7 @@ const ChatWidget = () => {
     if (!abierto) return undefined;
     if (!cargadoRef.current) {
       cargadoRef.current = true;
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- carga al abrir el panel y sondeo periódico; el estado de carga se fija en el efecto
       cargar();
     }
     const id = setInterval(() => {

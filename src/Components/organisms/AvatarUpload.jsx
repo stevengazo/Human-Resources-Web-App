@@ -10,6 +10,7 @@ export { TABLA_FOTO } from '../../hooks/useProfilePhoto';
  * Devuelve la foto de perfil de un colaborador, o `null` si no tiene.
  * Útil donde solo hace falta consultarla (por ejemplo, el navbar).
  */
+// eslint-disable-next-line react-refresh/only-export-components -- constante exportada junto al componente; moverla implica tocar sus importadores (deuda de Fast Refresh)
 export const obtenerFoto = async (userId) => {
   if (!userId) return null;
 

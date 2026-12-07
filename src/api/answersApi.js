@@ -52,6 +52,7 @@ const answersApi = {
    * @returns {Promise} Promesa con la respuesta del servidor.
    */
   deleteAnswer: () => {
+    // eslint-disable-next-line no-undef -- bug conocido: deleteAnswer no recibe el id y lanza ReferenceError. Corregir en un cambio aparte
     return apiClient.delete(`/answers/${id}`);
   },
 

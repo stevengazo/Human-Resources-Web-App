@@ -36,7 +36,7 @@ const CertificationAdd = ({ userId, author, onAdded }) => {
 
     certificationApi
       .createCertification(newCertification)
-      .then((res) => {
+      .then(() => {
         toast.success('Certificación agregada');
         onAdded();
       })

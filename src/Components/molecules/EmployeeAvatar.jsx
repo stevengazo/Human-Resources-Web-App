@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 /** Iniciales a partir del expediente, con respaldo en usuario o correo. */
+// eslint-disable-next-line react-refresh/only-export-components -- constante exportada junto al componente; moverla implica tocar sus importadores (deuda de Fast Refresh)
 export const inicialesDe = (employee) => {
   const desdeNombre =
     `${employee?.firstName?.[0] ?? ''}${employee?.lastName?.[0] ?? ''}`.toUpperCase();
