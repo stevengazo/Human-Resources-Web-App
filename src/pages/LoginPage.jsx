@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { loginRequest, googleAuthRequest } from '../api/authApi';
 import GoogleButton from '../Components/molecules/GoogleButton';
+import { mensajeDeLogin } from '../utils/loginError';
 
 const LoginPage = () => {
   const navigate = useNavigate();
@@ -43,7 +44,7 @@ const LoginPage = () => {
       irAlSelector(data);
     } catch (err) {
       console.error(err);
-      setError('Usuario o contraseña incorrectos');
+      setError(mensajeDeLogin(err));
     } finally {
       setLoading(false);
     }
