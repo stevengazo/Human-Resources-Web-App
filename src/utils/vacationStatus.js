@@ -21,6 +21,7 @@ export const estadoDeVacacion = (v) => {
 
 /** Días naturales que abarca la solicitud, ambos extremos incluidos. */
 export const diasDeVacacion = (v) => {
+  if (!v?.startDate) return 0;
   const a = new Date(v?.startDate);
   const b = new Date(v?.endDate ?? v?.startDate);
   if (Number.isNaN(a.getTime()) || Number.isNaN(b.getTime())) return 0;
