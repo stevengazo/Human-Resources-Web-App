@@ -385,7 +385,7 @@ const PsychometricPage = () => {
             <div className="flex flex-col items-center gap-2 bg-surface py-16 text-ink-muted">
               <Brain size={30} />
               <p className="text-sm font-medium">Aún no hay pruebas</p>
-              <p className="text-xs">Crea una con "Nueva prueba".</p>
+              <p className="text-xs">Crea una con &quot;Nueva prueba&quot;.</p>
             </div>
           ) : (
             <table className="min-w-full">

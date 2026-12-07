@@ -124,6 +124,7 @@ const useNotifications = ({ usuario = '', activo = true } = {}) => {
   useEffect(() => {
     if (!activo) return undefined;
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sondeo al activarse; el estado de carga se fija en el efecto
     cargar();
 
     const id = setInterval(cargar, INTERVALO_MS);
