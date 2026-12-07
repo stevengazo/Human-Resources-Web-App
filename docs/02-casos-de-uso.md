@@ -9,7 +9,7 @@ detrás de cada flujo están en `Human-Resources-API/docs/07-contratos-api.md`.
 |------|------|---------|
 | Conocer el producto | `/`, `/caracteristicas`, `/como-funciona` | Copy, módulos y FAQ en `src/data/marketing.js` |
 | Comparar planes | `/precios` | Precios de referencia |
-| Pedir una demo | `/contacto` | `ContactForm.jsx` valida pero **no envía a la API** (falta endpoint de prospectos) |
+| Pedir una demo | `/contacto` | `ContactForm.jsx` envía a `POST /api/Leads` (anónimo; `leadsApi.js`). Incluye campo trampa `website` vacío |
 
 ## 2.2 Acceso
 

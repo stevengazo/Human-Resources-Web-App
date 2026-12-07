@@ -3,14 +3,12 @@ import toast from 'react-hot-toast';
 import { CheckCircle2, Loader2, Send } from 'lucide-react';
 import CtaButton from '../../molecules/marketing/CtaButton';
 import { CONTACTO } from '../../../data/marketing';
+import leadsApi from '../../../api/leadsApi';
+import { aPayloadDeProspecto } from '../../../utils/leadPayload';
+import { mensajeDeError } from '../../../utils/apiError';
 
 /**
- * Formulario de solicitud de demostración.
- *
- * TODO(backend): la API todavía no expone un endpoint de prospectos.
- * Cuando exista (por ejemplo `POST /api/Leads`), reemplaza `enviarSolicitud`
- * por la llamada real; el resto del componente ya contempla los estados de
- * envío, éxito y error.
+ * Formulario de solicitud de demostración. Envía a `POST /api/Leads` (anónimo).
  */
 
 /* Campo de formulario a escala de marketing (los primitivos del sistema
@@ -50,7 +48,11 @@ const inicial = {
   telefono: '',
   tamano: '',
   mensaje: '',
+  website: '',
 };
+
+const ERROR_ENVIO =
+  'No pudimos enviar tu solicitud. Intenta de nuevo o escríbenos por correo.';
 
 const ContactForm = () => {
   const [datos, setDatos] = useState(inicial);
@@ -60,20 +62,16 @@ const ContactForm = () => {
   const actualizar = (campo) => (e) =>
     setDatos((prev) => ({ ...prev, [campo]: e.target.value }));
 
-  /** Sustituir por la llamada real a la API cuando exista el endpoint. */
-  const enviarSolicitud = (payload) =>
-    new Promise((resolve) => setTimeout(() => resolve(payload), 700));
-
   const onSubmit = async (e) => {
     e.preventDefault();
     setEnviando(true);
 
     try {
-      await enviarSolicitud(datos);
+      const respuesta = await leadsApi.createLead(aPayloadDeProspecto(datos));
       setEnviado(true);
-      toast.success('Solicitud enviada. Te contactamos pronto.');
-    } catch {
-      toast.error('No pudimos enviar la solicitud. Escríbenos por correo.');
+      toast.success(respuesta?.message ?? 'Solicitud enviada. Te contactamos pronto.');
+    } catch (error) {
+      toast.error(mensajeDeError(error, ERROR_ENVIO));
     } finally {
       setEnviando(false);
     }
@@ -121,8 +119,25 @@ const ContactForm = () => {
   return (
     <form
       onSubmit={onSubmit}
-      className="rounded-xl border border-stroke-soft bg-surface p-6 shadow-sm sm:p-8"
+      className="relative rounded-xl border border-stroke-soft bg-surface p-6 shadow-sm sm:p-8"
     >
+      {/* Campo trampa: los humanos no lo ven ni lo llenan; los bots sí. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-[10000px] h-0 w-0 overflow-hidden"
+      >
+        <label htmlFor="website">Sitio web</label>
+        <input
+          id="website"
+          name="website"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          value={datos.website}
+          onChange={actualizar('website')}
+        />
+      </div>
+
       <div className="grid gap-5 sm:grid-cols-2">
         <Campo id="nombre" label="Nombre completo" requerido>
           <input
