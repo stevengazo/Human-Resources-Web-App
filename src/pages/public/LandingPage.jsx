@@ -9,6 +9,9 @@ import FaqItem from '../../Components/molecules/marketing/FaqItem';
 import CtaButton from '../../Components/molecules/marketing/CtaButton';
 import Reveal from '../../Components/molecules/marketing/Reveal';
 import Parallax from '../../Components/molecules/marketing/Parallax';
+import CountUp from '../../Components/molecules/marketing/CountUp';
+import WipeReveal from '../../Components/molecules/marketing/WipeReveal';
+import ScrollTrack from '../../Components/molecules/marketing/ScrollTrack';
 import {
   DURACION,
   EASE_OUT,
@@ -160,7 +163,7 @@ const LandingPage = () => {
             <Reveal key={cifra.label} delay={retardoEscalonado(i)}>
               <div className="text-center">
                 <p className="bg-linear-to-r from-brand to-accent bg-clip-text text-3xl font-bold text-transparent sm:text-4xl">
-                  {cifra.valor}
+                  <CountUp valor={cifra.valor} />
                 </p>
                 <p className="mt-1.5 text-sm leading-snug text-ink-muted">
                   {cifra.label}
@@ -204,8 +207,8 @@ const LandingPage = () => {
             </div>
           </Reveal>
 
-          {/* Después */}
-          <Reveal delay={0.1}>
+          {/* Después: barrido de izquierda a derecha, es el cambio de estado */}
+          <WipeReveal delay={0.15}>
             <div className="relative h-full overflow-hidden rounded-xl border border-brand-200 bg-surface p-6 shadow-md sm:p-8">
               <span
                 aria-hidden="true"
@@ -229,7 +232,7 @@ const LandingPage = () => {
                 ))}
               </ul>
             </div>
-          </Reveal>
+          </WipeReveal>
         </div>
       </section>
 
@@ -288,7 +291,7 @@ const LandingPage = () => {
             </div>
           </Reveal>
 
-          <div>
+          <ScrollTrack>
             {PASOS.map((paso, i) => (
               <Reveal key={paso.titulo} delay={retardoEscalonado(i)}>
                 <StepCard
@@ -301,7 +304,7 @@ const LandingPage = () => {
                 />
               </Reveal>
             ))}
-          </div>
+          </ScrollTrack>
         </div>
       </section>
 

@@ -21,7 +21,7 @@ const StepCard = ({
       {/* Columna del indicador + conector vertical */}
       <div className="flex flex-col items-center">
         <div
-          className="grid h-12 w-12 shrink-0 place-items-center rounded-full
+          className="relative z-10 grid h-12 w-12 shrink-0 place-items-center rounded-full
                      bg-linear-to-br from-brand to-accent text-white shadow-md"
         >
           {Icon ? <Icon size={22} strokeWidth={1.8} /> : numero}

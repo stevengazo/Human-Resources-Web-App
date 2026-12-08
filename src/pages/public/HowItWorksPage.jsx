@@ -10,6 +10,7 @@ import SectionHeading from '../../Components/molecules/marketing/SectionHeading'
 import StepCard from '../../Components/molecules/marketing/StepCard';
 import CtaButton from '../../Components/molecules/marketing/CtaButton';
 import Reveal from '../../Components/molecules/marketing/Reveal';
+import ScrollTrack from '../../Components/molecules/marketing/ScrollTrack';
 import { retardoEscalonado } from '../../utils/motion';
 import CtaBanner from '../../Components/organisms/marketing/CtaBanner';
 import Seo from '../../Components/Seo';
@@ -111,7 +112,7 @@ const HowItWorksPage = () => {
             </div>
           </Reveal>
 
-          <div>
+          <ScrollTrack>
             {PASOS.map((paso, i) => (
               <Reveal key={paso.titulo} delay={retardoEscalonado(i)}>
                 <StepCard
@@ -124,7 +125,7 @@ const HowItWorksPage = () => {
                 />
               </Reveal>
             ))}
-          </div>
+          </ScrollTrack>
         </div>
       </section>
 
