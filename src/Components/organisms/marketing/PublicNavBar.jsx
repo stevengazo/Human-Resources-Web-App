@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, X, Users } from 'lucide-react';
 import ThemeToggle from '../../ThemeToggle';
 import CtaButton from '../../molecules/marketing/CtaButton';
+import ScrollProgress from '../../molecules/marketing/ScrollProgress';
 import { NAV_PUBLICA, PRODUCTO } from '../../../data/marketing';
 
 const linkClass = ({ isActive }) =>
@@ -108,6 +109,9 @@ const PublicNavBar = () => {
             </button>
           </div>
         </div>
+
+        {/* Cuánto de la página se ha leído */}
+        <ScrollProgress className="absolute inset-x-0 -bottom-px" />
       </header>
 
       {/* Menú móvil */}

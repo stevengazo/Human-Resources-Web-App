@@ -75,3 +75,40 @@ export function varianteDeEntrada(papel = 'apoyo', reducido = false) {
     visible: { opacity: 1, y: 0, transition: { duration, ease: EASE_OUT } },
   };
 }
+
+/**
+ * Separa una cifra de marketing ("30+", "100%", "₡1 500") en prefijo, número y
+ * sufijo para poder animar solo la parte numérica.
+ *
+ * @param {string|number} valor
+ * @returns {{prefijo: string, numero: number, sufijo: string, decimales: number} | null}
+ *   `null` si no hay número que animar (se muestra el texto tal cual).
+ */
+export function parseCifra(valor) {
+  if (valor === null || valor === undefined) return null;
+  const texto = String(valor);
+  const m = texto.match(/^(\D*?)(\d[\d\s.,]*\d|\d)(.*)$/);
+  if (!m) return null;
+  const crudo = m[2].replace(/[\s.]/g, '').replace(',', '.');
+  const numero = Number(crudo);
+  if (!Number.isFinite(numero)) return null;
+  const decimales = crudo.includes('.') ? crudo.split('.')[1].length : 0;
+  return { prefijo: m[1], numero, sufijo: m[3], decimales };
+}
+
+/**
+ * Texto de la cifra en un punto de su animación.
+ *
+ * @param {ReturnType<typeof parseCifra>} cifra
+ * @param {number} progreso 0 a 1 (se recorta a ese rango).
+ */
+export function formatearCifra(cifra, progreso = 1) {
+  if (!cifra) return '';
+  const p = Math.min(1, Math.max(0, Number.isFinite(progreso) ? progreso : 1));
+  const valor = cifra.numero * p;
+  const numero = valor.toLocaleString('es-CR', {
+    minimumFractionDigits: cifra.decimales,
+    maximumFractionDigits: cifra.decimales,
+  });
+  return `${cifra.prefijo}${numero}${cifra.sufijo}`;
+}

@@ -1,6 +1,8 @@
 import {
   EASE_OUT,
   contenedorDeEntrada,
+  formatearCifra,
+  parseCifra,
   retardoEscalonado,
   varianteDeEntrada,
 } from './motion';
@@ -77,5 +79,70 @@ describe('contenedorDeEntrada', () => {
     expect(contenedorDeEntrada(true).visible.transition).toEqual({
       staggerChildren: 0,
     });
+  });
+});
+
+describe('parseCifra', () => {
+  it('parseCifra_ConSufijo_SeparaNumeroYSufijo', () => {
+    expect(parseCifra('30+')).toEqual({
+      prefijo: '',
+      numero: 30,
+      sufijo: '+',
+      decimales: 0,
+    });
+    expect(parseCifra('100%')).toEqual({
+      prefijo: '',
+      numero: 100,
+      sufijo: '%',
+      decimales: 0,
+    });
+  });
+
+  it('parseCifra_ConPrefijoYMiles_IgnoraSeparadores', () => {
+    expect(parseCifra('₡1 500')).toMatchObject({ prefijo: '₡', numero: 1500 });
+  });
+
+  it('parseCifra_ConDecimales_LosConserva', () => {
+    expect(parseCifra('4,5x')).toMatchObject({
+      numero: 4.5,
+      decimales: 1,
+      sufijo: 'x',
+    });
+  });
+
+  it('parseCifra_Numero_LoAcepta', () => {
+    expect(parseCifra(28)).toMatchObject({ numero: 28 });
+  });
+
+  it('parseCifra_SinNumeroONulo_DevuelveNull', () => {
+    expect(parseCifra('Ilimitado')).toBeNull();
+    expect(parseCifra(null)).toBeNull();
+    expect(parseCifra(undefined)).toBeNull();
+  });
+});
+
+describe('formatearCifra', () => {
+  const cifra = parseCifra('30+');
+
+  it('formatearCifra_Final_DevuelveElTextoOriginal', () => {
+    expect(formatearCifra(cifra, 1)).toBe('30+');
+  });
+
+  it('formatearCifra_Inicio_ArrancaEnCero', () => {
+    expect(formatearCifra(cifra, 0)).toBe('0+');
+  });
+
+  it('formatearCifra_AMitad_RedondeaSinDecimales', () => {
+    expect(formatearCifra(parseCifra('11'), 0.5)).toBe('6');
+  });
+
+  it('formatearCifra_ProgresoFueraDeRango_SeRecorta', () => {
+    expect(formatearCifra(cifra, 3)).toBe('30+');
+    expect(formatearCifra(cifra, -1)).toBe('0+');
+    expect(formatearCifra(cifra, Number.NaN)).toBe('30+');
+  });
+
+  it('formatearCifra_SinCifra_DevuelveVacio', () => {
+    expect(formatearCifra(null)).toBe('');
   });
 });
