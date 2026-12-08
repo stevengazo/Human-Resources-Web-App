@@ -55,8 +55,9 @@ oscuro se propaguen solos.
   los módulos, los planes y las FAQ viven en `src/data/marketing.js` (un solo lugar
   para editarlos). Componentes en `Components/molecules/marketing/` y
   `Components/organisms/marketing/`. Sustituye a la antigua `pages/HomePage.jsx`.
-  ⚠️ Los **precios son de referencia** y el formulario de contacto **no está
-  conectado a la API** (falta endpoint de prospectos; ver `ContactForm.jsx`).
+  ⚠️ Los **precios son de referencia**. El formulario de contacto envía a
+  `POST /api/Leads` (anónimo, `api/leadsApi.js`, payload en `utils/leadPayload.js`)
+  con un campo trampa `website` que debe viajar vacío.
 
 ## 4.b Flujos de aprobación y organigrama (agosto 2026)
 
