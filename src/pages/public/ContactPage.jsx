@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 import { Clock, Mail, MapPin, Phone } from 'lucide-react';
 
 import SectionHeading from '../../Components/molecules/marketing/SectionHeading';
@@ -9,8 +8,18 @@ import Seo from '../../Components/Seo';
 import { CONTACTO } from '../../data/marketing';
 
 const canales = [
-  { icon: Mail, label: 'Correo', valor: CONTACTO.email, href: `mailto:${CONTACTO.email}` },
-  { icon: Phone, label: 'Teléfono', valor: CONTACTO.telefono, href: `tel:${CONTACTO.telefono.replace(/\s/g, '')}` },
+  {
+    icon: Mail,
+    label: 'Correo',
+    valor: CONTACTO.email,
+    href: `mailto:${CONTACTO.email}`,
+  },
+  {
+    icon: Phone,
+    label: 'Teléfono',
+    valor: CONTACTO.telefono,
+    href: `tel:${CONTACTO.telefono.replace(/\s/g, '')}`,
+  },
   { icon: MapPin, label: 'Ubicación', valor: CONTACTO.ubicacion },
   { icon: Clock, label: 'Horario', valor: CONTACTO.horario },
 ];
@@ -38,17 +47,12 @@ const ContactPage = () => {
         />
 
         <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-          >
-            <SectionHeading
-              eyebrow="Contacto"
-              title="Conversemos sobre tu planilla"
-              subtitle="Déjanos tus datos y coordinamos una demostración sin compromiso."
-            />
-          </motion.div>
+          <SectionHeading
+            entrance
+            eyebrow="Contacto"
+            title="Conversemos sobre tu planilla"
+            subtitle="Déjanos tus datos y coordinamos una demostración sin compromiso."
+          />
         </div>
       </section>
 
@@ -87,7 +91,9 @@ const ContactPage = () => {
                             {valor}
                           </a>
                         ) : (
-                          <p className="text-sm font-medium text-ink">{valor}</p>
+                          <p className="text-sm font-medium text-ink">
+                            {valor}
+                          </p>
                         )}
                       </div>
                     </li>

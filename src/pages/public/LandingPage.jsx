@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, Check, Sparkles, X } from 'lucide-react';
 
 import SectionHeading from '../../Components/molecules/marketing/SectionHeading';
@@ -8,6 +8,14 @@ import StepCard from '../../Components/molecules/marketing/StepCard';
 import FaqItem from '../../Components/molecules/marketing/FaqItem';
 import CtaButton from '../../Components/molecules/marketing/CtaButton';
 import Reveal from '../../Components/molecules/marketing/Reveal';
+import Parallax from '../../Components/molecules/marketing/Parallax';
+import {
+  DURACION,
+  EASE_OUT,
+  contenedorDeEntrada,
+  retardoEscalonado,
+  varianteDeEntrada,
+} from '../../utils/motion';
 import AppPreview from '../../Components/organisms/marketing/AppPreview';
 import CtaBanner from '../../Components/organisms/marketing/CtaBanner';
 import Seo from '../../Components/Seo';
@@ -33,6 +41,12 @@ const planMasBarato = Math.min(
 );
 
 const LandingPage = () => {
+  const reducido = useReducedMotion();
+  /* Portada: el título es el protagonista; el distintivo solo se desvanece y
+     la bajada, los botones y la nota lo siguen en ola. La maqueta entra en
+     paralelo (no espera al texto) para no retrasar lo que se puede usar. */
+  const papel = (p) => varianteDeEntrada(p, reducido);
+
   return (
     <>
       <Seo
@@ -43,48 +57,63 @@ const LandingPage = () => {
 
       {/* ============================= HERO ============================= */}
       <section className="relative overflow-hidden">
-        {/* Halos decorativos de marca */}
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-40 left-1/4 h-96 w-96 -translate-x-1/2
-                     rounded-full bg-brand/20 blur-3xl"
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 right-0 h-80 w-80
-                     rounded-full bg-accent/20 blur-3xl"
-        />
+        {/* Halos decorativos de marca: bajan más lento que el scroll */}
+        <Parallax
+          distancia={80}
+          className="pointer-events-none absolute inset-0"
+        >
+          <span
+            aria-hidden="true"
+            className="absolute -top-40 left-1/4 h-96 w-96 -translate-x-1/2
+                       rounded-full bg-brand/20 blur-3xl"
+          />
+          <span
+            aria-hidden="true"
+            className="absolute -top-24 right-0 h-80 w-80
+                       rounded-full bg-accent/20 blur-3xl"
+          />
+        </Parallax>
 
         <div className="relative mx-auto max-w-7xl px-4 pb-16 pt-16 sm:px-6 lg:px-8 lg:pb-24 lg:pt-24">
           <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
             {/* Copy */}
             <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, ease: 'easeOut' }}
+              variants={contenedorDeEntrada(reducido)}
+              initial="oculto"
+              animate="visible"
             >
-              <span
+              <motion.span
+                variants={papel('decoracion')}
                 className="inline-flex items-center gap-2 rounded-full border border-stroke-soft
                            bg-surface px-3 py-1 text-xs font-semibold text-ink-secondary shadow-sm"
               >
                 <Sparkles size={14} className="text-accent" />
                 Sistema de RR.HH. para empresas de Costa Rica
-              </span>
+              </motion.span>
 
-              <h1 className="mt-6 text-4xl font-bold leading-tight tracking-tight text-ink text-balance sm:text-5xl lg:text-6xl">
+              <motion.h1
+                variants={papel('lead')}
+                className="mt-6 text-4xl font-bold leading-tight tracking-tight text-ink text-balance sm:text-5xl lg:text-6xl"
+              >
                 {PRODUCTO.claimInicio}{' '}
                 <span className="bg-linear-to-r from-brand to-accent bg-clip-text text-transparent">
                   {PRODUCTO.claimResaltado}
                 </span>
-              </h1>
+              </motion.h1>
 
-              <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-muted text-pretty">
+              <motion.p
+                variants={papel('apoyo')}
+                className="mt-6 max-w-xl text-lg leading-relaxed text-ink-muted text-pretty"
+              >
                 Expediente digital, planilla, ausencias, préstamos y desempeño
                 en un solo lugar. Lo que registras durante el mes es lo que el
                 sistema usa para cerrar el periodo.
-              </p>
+              </motion.p>
 
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <motion.div
+                variants={papel('apoyo')}
+                className="mt-8 flex flex-col gap-3 sm:flex-row"
+              >
                 <CtaButton to="/contacto" size="lg">
                   Solicitar demo
                   <ArrowRight size={18} />
@@ -93,22 +122,33 @@ const LandingPage = () => {
                 <CtaButton to="/caracteristicas" variant="secondary" size="lg">
                   Ver características
                 </CtaButton>
-              </div>
+              </motion.div>
 
-              <p className="mt-5 text-sm text-ink-muted">
+              <motion.p
+                variants={papel('decoracion')}
+                className="mt-5 text-sm text-ink-muted"
+              >
                 Sin contrato de permanencia · Implementación acompañada ·
                 Disponible en la nube o en tus servidores
-              </p>
+              </motion.p>
             </motion.div>
 
             {/* Maqueta del producto */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96, y: 24 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.15, ease: 'easeOut' }}
-            >
-              <AppPreview />
-            </motion.div>
+            <Parallax distancia={-40}>
+              <motion.div
+                initial={
+                  reducido ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: 16 }
+                }
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                transition={{
+                  duration: reducido ? 0.2 : DURACION.lead + 0.1,
+                  delay: reducido ? 0 : 0.12,
+                  ease: EASE_OUT,
+                }}
+              >
+                <AppPreview />
+              </motion.div>
+            </Parallax>
           </div>
         </div>
       </section>
@@ -117,7 +157,7 @@ const LandingPage = () => {
       <section className="border-y border-stroke-soft bg-surface">
         <div className="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-4 py-10 sm:px-6 lg:grid-cols-4 lg:px-8">
           {CIFRAS.map((cifra, i) => (
-            <Reveal key={cifra.label} delay={i * 0.06}>
+            <Reveal key={cifra.label} delay={retardoEscalonado(i)}>
               <div className="text-center">
                 <p className="bg-linear-to-r from-brand to-accent bg-clip-text text-3xl font-bold text-transparent sm:text-4xl">
                   {cifra.valor}
@@ -206,7 +246,7 @@ const LandingPage = () => {
 
           <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {destacados.map((modulo, i) => (
-              <Reveal key={modulo.titulo} delay={(i % 3) * 0.08}>
+              <Reveal key={modulo.titulo} delay={retardoEscalonado(i % 3)}>
                 <FeatureCard
                   icon={modulo.icon}
                   titulo={modulo.titulo}
@@ -250,7 +290,7 @@ const LandingPage = () => {
 
           <div>
             {PASOS.map((paso, i) => (
-              <Reveal key={paso.titulo} delay={i * 0.06}>
+              <Reveal key={paso.titulo} delay={retardoEscalonado(i)}>
                 <StepCard
                   numero={i + 1}
                   icon={paso.icon}
@@ -278,15 +318,17 @@ const LandingPage = () => {
 
           <div className="mt-12 grid gap-4 sm:grid-cols-3">
             {PLANES.map((plan, i) => (
-              <Reveal key={plan.id} delay={i * 0.08}>
+              <Reveal key={plan.id} delay={retardoEscalonado(i)}>
                 <Link
                   to="/precios"
-                  className={`group flex h-full flex-col rounded-xl border bg-surface p-6 transition-all
-                    hover:-translate-y-0.5 hover:shadow-lg
+                  className={`group flex h-full flex-col rounded-xl border bg-surface p-6 transition-[transform,box-shadow] duration-200 ease-out
+                    hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 hover:shadow-lg
                     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand
                     ${plan.destacado ? 'border-brand shadow-md' : 'border-stroke-soft shadow-sm'}`}
                 >
-                  <h3 className="text-base font-bold text-ink">{plan.nombre}</h3>
+                  <h3 className="text-base font-bold text-ink">
+                    {plan.nombre}
+                  </h3>
 
                   <p className="mt-2 text-2xl font-bold text-ink">
                     {typeof plan.precioMensual === 'number'

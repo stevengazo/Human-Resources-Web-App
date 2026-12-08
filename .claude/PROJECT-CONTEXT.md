@@ -399,6 +399,19 @@ Migración EF `EmailConfiguration` (1 tabla, fila única — patrón de `McpConf
 - ⚠️ El DTO no puede tener a la vez `Username` (SMTP) y `UserName` (quién guarda): colisionan
   en el binder JSON insensible a mayúsculas. El campo de auditoría se llama `SavedBy`.
 
+## 4.l Animaciones de entrada del sitio público (diciembre 2026)
+
+- Ritmo centralizado en `src/utils/motion.js` (ease-out `[0.23,1,0.32,1]`, escalonado no
+  uniforme con tope de 0.3 s). `SectionHeading` acepta `entrance` (coreografía antetítulo →
+  título → bajada); `Reveal` sube 16px con la misma curva; `Parallax` (molécula nueva) da
+  profundidad a la maqueta y los halos de la portada con `useScroll`.
+- `PublicLayout` envuelve todo en `MotionConfig reducedMotion="user"`: con
+  `prefers-reduced-motion` solo quedan fundidos, sin desplazamiento ni retardo.
+- `CtaButton` con `active:scale-[0.97]`; `transition-all` sustituido por propiedades
+  concretas en botones y tarjetas del sitio público.
+- `src/setupTests.js` define un `IntersectionObserver` inerte (jsdom no lo trae y
+  `whileInView` lo necesita).
+
 ## 5. Pendiente / a verificar
 
 - ⚠️ **Build sin re-verificar tras los últimos cambios** (dark mode, `@custom-variant`,

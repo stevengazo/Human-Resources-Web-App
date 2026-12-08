@@ -166,6 +166,40 @@ Claude Code ofrece instalarlos al confiar en la carpeta. Si no aparecen, instál
   /plugin install nateherk-design@nateherk
   ```
 
+### Cuándo usar cada skill de diseño
+
+Los plugins de terceros se invocan con su espacio de nombres (`/impeccable …`,
+`/emil:animate`, `/nateherk-design:scroll-craft`); Claude también los elige solo cuando
+el pedido encaja. Trata su contenido como referencia: si choca con este archivo, gana
+este archivo (tokens Fluent 2, Atomic Design, pruebas).
+
+| Situación | Skill | Notas |
+|-----------|-------|-------|
+| Diseñar o rediseñar una pantalla, revisar jerarquía, tipografía, color, copy | `/impeccable critique`, `audit`, `polish` | Primero `critique` (qué está mal), luego `polish`. Respeta los tokens de `src/index.css`. |
+| Detalle fino de UI (sombras, bordes, estados `:active`, tacto de los botones) | `emil:emil-design-eng` | Criterio general; úsalo antes de pulir componentes compartidos. |
+| Crear una animación nueva (curva, duración, propiedades) | `emil:animate` | Una sola animación. Entradas con ease-out, nunca ease-in. |
+| Varias cosas que se mueven juntas (portadas, listas escalonadas, cambios de vista) | `emil:choreograph` | Una entrada por contenedor; escalonado no uniforme. |
+| Revisar motion existente o un diff con animaciones | `emil:review-animations` | Antes de abrir el PR si tocaste `framer-motion`. |
+| «Se siente lento», sobra animación | `emil:remove-animations` | Nada de animación en el panel interno de uso diario salvo feedback. |
+| Animación con tirones | `emil:animation-performance` | Anima solo `transform`/`opacity`; evita `transition-all`. |
+| Probar una pantalla con datos extremos | `emil:break-ui` | Nombres largos, listas vacías, montos enormes. |
+| Interacción guiada por scroll en el sitio público | `nateherk-design:scroll-craft` | Solo `PublicLayout` (`/`, `/caracteristicas`, `/como-funciona`, `/precios`, `/contacto`), nunca el panel. |
+
+### Animación en el sitio público (convenciones)
+
+- El ritmo vive en `src/utils/motion.js` (`EASE_OUT`, `DURACION`, `retardoEscalonado`,
+  `contenedorDeEntrada`, `varianteDeEntrada`). No escribas curvas ni retardos sueltos.
+- Encabezado de página: `<SectionHeading entrance … />` (antetítulo se desvanece, título
+  sube 16px, bajada 8px). Secciones al hacer scroll: `<Reveal>`; listas con
+  `delay={retardoEscalonado(i)}` (rejillas: `retardoEscalonado(i % columnas)`).
+- Profundidad al hacer scroll: `<Parallax distancia={…}>`, solo `transform`.
+- **`prefers-reduced-motion`** es obligatorio: `PublicLayout` usa
+  `MotionConfig reducedMotion="user"` y los componentes quitan desplazamiento y retardo con
+  `useReducedMotion()`. En Tailwind, acompaña los `hover:-translate-*` con
+  `motion-reduce:hover:translate-y-0`.
+- Nada de animación de entrada en el panel interno (`ManagerLayout`/`MainLayout`) ni en
+  menús, tablas o diálogos de uso frecuente.
+
 ## Antes de dar por terminado un cambio
 
 1. `npm run build` sin errores.
