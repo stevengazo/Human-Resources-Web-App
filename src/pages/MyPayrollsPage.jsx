@@ -21,7 +21,6 @@ import {
 const MyPayrollsPage = () => {
   const { user } = useAppContext();
   const [payrollsData, setPayrollsData] = useState([]);
-  const [filteredPayrolls, setFilteredPayrolls] = useState([]);
   const [open, setOpen] = useState(false);
   const [canvasTitle, setCanvasTitle] = useState('');
   const [canvasContent, setCanvasContent] = useState('');
@@ -37,20 +36,17 @@ const MyPayrollsPage = () => {
     const GetData = async () => {
       const Response = await Employee_PayrollApi.Search({ employeeId: user.id });
       setPayrollsData(Response.data);
-      setFilteredPayrolls(Response.data);
     };
     GetData();
   }, [user.id]);
 
-  useEffect(() => {
-    if (filterType === 'Todos') {
-      setFilteredPayrolls(payrollsData);
-    } else {
-      setFilteredPayrolls(
-        payrollsData.filter((p) => p.payrollData?.payrollType === filterType)
-      );
-    }
-  }, [filterType, payrollsData]);
+  const filteredPayrolls = useMemo(
+    () =>
+      filterType === 'Todos'
+        ? payrollsData
+        : payrollsData.filter((p) => p.payrollData?.payrollType === filterType),
+    [filterType, payrollsData]
+  );
 
   const chartData = useMemo(() => {
     return filteredPayrolls.map((p) => {

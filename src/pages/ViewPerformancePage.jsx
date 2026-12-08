@@ -183,7 +183,7 @@ const ViewPerformancePage = () => {
                   (e) => e.user_ObjetiveId === o.user_ObjetiveId
                 );
 
-                return <KPISChart objetive={o} results={res} />;
+                return <KPISChart key={o.user_ObjetiveId} objetive={o} results={res} />;
               })}
             </div>
           )}

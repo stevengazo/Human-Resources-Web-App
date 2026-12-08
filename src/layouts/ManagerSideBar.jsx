@@ -167,6 +167,7 @@ const ManagerSideBar = () => {
   const seccionActiva = useMemo(() => seccionDeRuta(pathname), [pathname]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- al montar debe prevalecer la sección de la ruta sobre la guardada; un ajuste durante el render cambiaría ese orden
     if (seccionActiva) setSeccionAbierta(seccionActiva);
   }, [seccionActiva]);
 

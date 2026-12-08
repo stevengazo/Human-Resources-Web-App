@@ -5,16 +5,18 @@ import { Building2, ChevronRight, LogOut, Plus, Search } from 'lucide-react';
 
 import { useAppContext } from '../context/AppContext';
 import { myCompaniesRequest } from '../api/authApi';
-import { acceptInviteLoggedInRequest } from '../api/invitationsApi';
 import Logo from '../Components/Logo';
+import ErrorText from '../Components/ErrorText';
+import PrimaryButton from '../Components/PrimaryButton';
+import SecondaryButton from '../Components/SecondaryButton';
+import usePendingInvitation from '../hooks/usePendingInvitation';
+import { anunciarCambioDeEmpresa } from '../utils/companyChannel';
 
-/**
+/*
  * `AcceptInvitePage` deja acá el token cuando el correo invitado ya tenía
- * cuenta: hay que iniciar sesión primero (no hay otra forma de probar que la
- * cuenta es suya), y esta página es donde cae cualquier login. Se consume
- * una sola vez: si falla, no se reintenta solo.
+ * cuenta: la aceptación la maneja `usePendingInvitation`, que solo borra el
+ * token cuando la API confirma.
  */
-const CLAVE_INVITACION_PENDIENTE = 'rh:pending-invite';
 
 const inicialesDe = (nombre) =>
   (nombre || '?')
@@ -55,47 +57,53 @@ const SelectCompanyPage = () => {
   const [nombreNueva, setNombreNueva] = useState('');
   const [guardandoNueva, setGuardandoNueva] = useState(false);
 
-  useEffect(() => {
-    const cargar = async () => {
-      // Invitación aceptada con "iniciá sesión primero": la cuenta ya está
-      // logueada (recién pasó por login), falta sumar la membresía. Se
-      // consume una sola vez y siempre se refresca la lista después, para
-      // que la empresa nueva aparezca aunque `pendingCompanies` ya tuviera
-      // datos (de antes de aceptar).
-      const tokenPendiente = sessionStorage.getItem(CLAVE_INVITACION_PENDIENTE);
-      if (tokenPendiente) {
-        sessionStorage.removeItem(CLAVE_INVITACION_PENDIENTE);
-        try {
-          await acceptInviteLoggedInRequest(tokenPendiente);
-        } catch (err) {
-          console.error('No se pudo aceptar la invitación pendiente:', err);
-        }
-      } else if (pendingCompanies) {
-        setCompanies(pendingCompanies);
-        setCargando(false);
+  const invitacion = usePendingInvitation();
+
+  /**
+   * Pide las empresas al servidor. Si no hay ninguna, vuelve al login, salvo
+   * que haya un error de invitación que mostrar (no se pierde de vista).
+   */
+  const cargarEmpresas = async (puedeSalir = true) => {
+    try {
+      const { data } = await myCompaniesRequest();
+      if (!Array.isArray(data) || data.length === 0) {
+        if (puedeSalir) navigate('/login', { replace: true });
+        else setCompanies([]);
         return;
       }
+      beginCompanySelection(data);
+      setCompanies(data);
+    } catch {
+      if (puedeSalir) navigate('/login', { replace: true });
+      else setCompanies([]);
+    } finally {
+      setCargando(false);
+    }
+  };
 
-      try {
-        const { data } = await myCompaniesRequest();
-        if (!Array.isArray(data) || data.length === 0) {
-          navigate('/login', { replace: true });
-          return;
-        }
-        beginCompanySelection(data);
-        setCompanies(data);
-      } catch {
-        navigate('/login', { replace: true });
-      } finally {
-        setCargando(false);
-      }
-    };
-
-    cargar();
+  // Al montar sin invitación: lista en memoria o pedida al servidor. Con
+  // invitación pendiente lo decide el efecto de abajo.
+  useEffect(() => {
+    if (invitacion.token) return;
+    if (pendingCompanies) {
+      setCompanies(pendingCompanies);
+      setCargando(false);
+      return;
+    }
+    cargarEmpresas();
     // Solo debe correr una vez, al montar: es la recuperación tras refrescar
     // (o la entrada directa a la página para cambiar de empresa).
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Cuando la invitación termina (bien o mal), se (re)carga la lista para que
+  // la empresa nueva aparezca, o para mostrar la lista junto al error.
+  useEffect(() => {
+    if (invitacion.estado === 'aceptada' || invitacion.estado === 'error') {
+      cargarEmpresas(invitacion.estado !== 'error');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [invitacion.estado]);
 
   const lista = companies || [];
   const visibles = lista.filter(
@@ -109,6 +117,7 @@ const SelectCompanyPage = () => {
     setEntrando(companyId);
     try {
       await selectCompany(companyId);
+      anunciarCambioDeEmpresa(companyId);
       navigate('/my-profile');
     } catch (err) {
       console.error(err);
@@ -122,7 +131,8 @@ const SelectCompanyPage = () => {
     setError('');
     setGuardandoNueva(true);
     try {
-      await createCompany(nombreNueva);
+      const data = await createCompany(nombreNueva);
+      anunciarCambioDeEmpresa(data?.company?.companyId);
       navigate('/my-profile');
     } catch (err) {
       console.error(err);
@@ -187,6 +197,26 @@ const SelectCompanyPage = () => {
                     placeholder="Buscar empresa…"
                     className="h-9 w-full rounded-md border border-stroke bg-surface pl-8 pr-3 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-brand"
                   />
+                </div>
+              </div>
+            )}
+
+            {invitacion.estado === 'error' && (
+              <div
+                role="alert"
+                className="mx-4 mt-4 space-y-3 rounded-xl border border-stroke-soft bg-canvas p-4"
+              >
+                <ErrorText>{invitacion.mensaje}</ErrorText>
+                <p className="text-xs text-ink-muted">
+                  La invitación sigue guardada: podés reintentar o descartarla.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <PrimaryButton onClick={invitacion.reintentar}>
+                    Reintentar
+                  </PrimaryButton>
+                  <SecondaryButton onClick={invitacion.descartar}>
+                    Descartar invitación
+                  </SecondaryButton>
                 </div>
               </div>
             )}

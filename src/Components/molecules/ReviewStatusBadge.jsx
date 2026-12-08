@@ -37,9 +37,11 @@ const normalizar = (estado) => {
   return 'pendiente';
 };
 
+// eslint-disable-next-line react-refresh/only-export-components -- constante exportada junto al componente; moverla implica tocar sus importadores (deuda de Fast Refresh)
 export const estiloDeEstado = (estado) => ESTILOS[normalizar(estado)];
 
 /** Clase del borde lateral que colorea una tarjeta según su estado. */
+// eslint-disable-next-line react-refresh/only-export-components -- constante exportada junto al componente; moverla implica tocar sus importadores (deuda de Fast Refresh)
 export const bordeDeEstado = (estado) => estiloDeEstado(estado).borde;
 
 /**

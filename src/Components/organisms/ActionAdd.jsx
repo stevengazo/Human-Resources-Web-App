@@ -29,6 +29,7 @@ const ActionAdd = ({ userId, author, onAdded }) => {
   ========================= */
   useEffect(() => {
     if (userId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza el userId de props con el formulario al cambiar la prop
       setNewAction((prev) => ({ ...prev, userId }));
     }
   }, [userId]);

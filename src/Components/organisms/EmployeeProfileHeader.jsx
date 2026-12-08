@@ -26,6 +26,7 @@ import EmployeeAvatar from '../molecules/EmployeeAvatar';
 import DropdownMenu from '../molecules/DropdownMenu';
 import { useProfilePhoto } from '../../hooks/useProfilePhoto';
 import { useProfileBackground } from '../../hooks/useProfileBackground';
+import { useConfirm } from '../../hooks/useConfirm';
 import { formatMoney } from '../../utils/formatMoney';
 import { descargarPerfilPdf } from '../../utils/perfilPdf';
 import { mensajeDeError } from '../../utils/apiError';
@@ -148,6 +149,7 @@ const EmployeeProfileHeader = ({
 
   const fondoUrl = useProfileBackground(employee?.id);
   const [trabajando, setTrabajando] = useState(false);
+  const { confirm, dialog } = useConfirm();
 
   /** Descarga el expediente como PDF. */
   const descargarPdf = async () => {
@@ -163,22 +165,18 @@ const EmployeeProfileHeader = ({
     }
   };
 
-  /** Activa o desactiva al colaborador. */
-  const cambiarEstado = async () => {
-    const desactivar = employee.isActive;
-
-    const mensaje = desactivar
-      ? 'Al desactivarlo dejará de aparecer en planillas y selectores, pero su historial se conserva. ¿Continuar?'
-      : '¿Reactivar a este colaborador?';
-
-    if (!window.confirm(mensaje)) return;
-
+  /**
+   * Quita al colaborador de la empresa activa (baja lógica de la membresía) o
+   * lo vuelve a activar. La cuenta y el historial no se borran: por eso se
+   * puede reactivar después.
+   */
+  const ejecutarCambioDeEstado = async (desactivar) => {
     setTrabajando(true);
 
     try {
       if (desactivar) {
         await EmployeeApi.deactivateEmployee(employee.id);
-        toast.success('Colaborador desactivado');
+        toast.success('Colaborador quitado de la empresa');
       } else {
         await EmployeeApi.activateEmployee(employee.id);
         toast.success('Colaborador reactivado');
@@ -190,6 +188,30 @@ const EmployeeProfileHeader = ({
     } finally {
       setTrabajando(false);
     }
+  };
+
+  /** Pide confirmación antes de quitar o reactivar al colaborador. */
+  const cambiarEstado = () => {
+    const desactivar = Boolean(employee.isActive);
+
+    return confirm(
+      desactivar
+        ? {
+            title: 'Quitar de la empresa',
+            message:
+              'Dejará de aparecer en planillas y selectores de esta empresa. Su cuenta e historial se conservan, y puedes reactivarlo cuando quieras.',
+            confirmLabel: 'Quitar de la empresa',
+            tone: 'danger',
+            onConfirm: () => ejecutarCambioDeEstado(true),
+          }
+        : {
+            title: 'Reactivar colaborador',
+            message: '¿Volver a activar a este colaborador en la empresa?',
+            confirmLabel: 'Reactivar',
+            tone: 'brand',
+            onConfirm: () => ejecutarCambioDeEstado(false),
+          },
+    );
   };
 
   if (!employee?.id) {
@@ -248,6 +270,8 @@ const EmployeeProfileHeader = ({
 
   return (
     <div className="space-y-4">
+      {dialog}
+
       <Link
         to="/manager/employees"
         className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-muted
@@ -400,7 +424,7 @@ const EmployeeProfileHeader = ({
               },
               {
                 label: employee.isActive
-                  ? 'Desactivar colaborador'
+                  ? 'Quitar de la empresa'
                   : 'Reactivar colaborador',
                 icon: employee.isActive ? UserX : UserCheck,
                 onClick: cambiarEstado,

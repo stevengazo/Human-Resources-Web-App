@@ -17,6 +17,7 @@ import HelpButton from '../Components/molecules/HelpButton';
 import payrollApi from '../api/payrollApi';
 import { useAppContext } from '../context/AppContext';
 import { formatMoney } from '../utils/formatMoney';
+import { estadoDePlanilla, filtrarPlanillas } from '../utils/payrollFilter';
 
 const FILTROS = [
   'Todas',
@@ -71,29 +72,11 @@ const PayrollPage = () => {
     cargar();
   }, [cargar]);
 
-  /* Buscador. Antes usaba `number.parse`, importado de framer-motion, que no
-     existe: escribir en el campo lanzaba una excepción. */
-  const filtradas = useMemo(() => {
-    const texto = search.trim().toLowerCase();
-
-    return payrolls.filter((p) => {
-      const estado = p.status ?? PAYROLL_STATUS.DRAFT;
-
-      if (filtroEstado !== 'Todas' && estado !== filtroEstado) return false;
-      if (!texto) return true;
-
-      const campos = [
-        String(p.payrollId ?? ''),
-        p.payrollType ?? '',
-        p.payrollDescription ?? '',
-        estado,
-      ]
-        .join(' ')
-        .toLowerCase();
-
-      return campos.includes(texto);
-    });
-  }, [payrolls, search, filtroEstado]);
+  /* Buscador y filtro por estado (función pura en utils/payrollFilter). */
+  const filtradas = useMemo(
+    () => filtrarPlanillas(payrolls, { search, estado: filtroEstado }),
+    [payrolls, search, filtroEstado]
+  );
 
   /** Totales del listado filtrado, excluyendo las anuladas. */
   const totales = useMemo(() => {
@@ -263,9 +246,7 @@ const PayrollPage = () => {
             const cuenta =
               estado === 'Todas'
                 ? payrolls.length
-                : payrolls.filter(
-                    (p) => (p.status ?? PAYROLL_STATUS.DRAFT) === estado
-                  ).length;
+                : payrolls.filter((p) => estadoDePlanilla(p) === estado).length;
 
             return (
               <button

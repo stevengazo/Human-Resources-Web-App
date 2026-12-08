@@ -32,6 +32,7 @@ const GAP_Y = 80;
  * @param {Array} departamentos
  * @returns {{raices: Array, huerfanos: Array}}
  */
+// eslint-disable-next-line react-refresh/only-export-components -- constante exportada junto al componente; moverla implica tocar sus importadores (deuda de Fast Refresh)
 export const construirArbol = (departamentos = []) => {
   const porId = new Map();
   departamentos.forEach((d) =>
@@ -95,6 +96,7 @@ export const construirArbol = (departamentos = []) => {
  * @param {Array} departamentos
  * @returns {{nodes: Array, edges: Array, huerfanos: Array}}
  */
+// eslint-disable-next-line react-refresh/only-export-components -- constante exportada junto al componente; moverla implica tocar sus importadores (deuda de Fast Refresh)
 export const calcularLayout = (departamentos = []) => {
   const { raices, huerfanos } = construirArbol(departamentos);
 

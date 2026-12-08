@@ -29,7 +29,7 @@ const ActionEdit = ({ action, OnEdited }) => {
       try {
         const response = await actionTypeApi.getAllActionTypes();
         setTypes(response.data);
-      } catch (error) {
+      } catch {
         toast.error('Error al cargar tipos de acción');
       }
     };

@@ -104,6 +104,7 @@ const NavBar = () => {
   // Foto de perfil del usuario en sesión
   useEffect(() => {
     let vigente = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- foto de perfil: al perder la sesión se limpia de forma síncrona
     if (!user?.id) return setFoto(null);
 
     obtenerFoto(user.id).then((archivo) => {
@@ -134,11 +135,13 @@ const NavBar = () => {
     };
   }, [menuUsuario]);
 
-  // Al navegar se cierra todo
-  useEffect(() => {
+  // Al navegar se cierra todo (ajuste durante el render, sin efecto)
+  const [rutaVista, setRutaVista] = useState(pathname);
+  if (pathname !== rutaVista) {
+    setRutaVista(pathname);
     setMenuMovil(false);
     setMenuUsuario(false);
-  }, [pathname]);
+  }
 
   /* Antes solo navegaba a "/" y dejaba el token en localStorage: la sesión
      seguía viva y bastaba volver atrás para entrar de nuevo. */

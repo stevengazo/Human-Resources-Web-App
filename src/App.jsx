@@ -1,10 +1,19 @@
 import AppRouter from './router/AppRouter';
 import { Toaster } from 'react-hot-toast';
 import useUserPreferences from './hooks/useUserPreferences';
+import useCompanySync from './hooks/useCompanySync';
+import { useAppContext } from './context/AppContext';
 
 /** Carga y aplica la personalización del colaborador al entrar. Sin UI. */
 function PreferencesLoader() {
   useUserPreferences();
+  return null;
+}
+
+/** Recarga esta pestaña si otra cambia de empresa activa. Sin UI. */
+function CompanySyncLoader() {
+  const { company } = useAppContext();
+  useCompanySync(company?.companyId ?? null);
   return null;
 }
 
@@ -20,6 +29,7 @@ function App() {
           más específico. Cada página pública pone el suyo con `<Seo>`; las
           privadas, detrás de login y fuera de robots.txt, no necesitan uno. */}
       <PreferencesLoader />
+      <CompanySyncLoader />
       <Toaster position="top-left" reverseOrder={false} />
       <AppRouter />
     </>

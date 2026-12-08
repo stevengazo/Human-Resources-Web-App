@@ -48,8 +48,12 @@ const PublicNavBar = () => {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Cierra el menú móvil al cambiar de ruta
-  useEffect(() => setAbierto(false), [pathname]);
+  // Cierra el menú móvil al cambiar de ruta (ajuste durante el render, sin efecto)
+  const [rutaVista, setRutaVista] = useState(pathname);
+  if (pathname !== rutaVista) {
+    setRutaVista(pathname);
+    setAbierto(false);
+  }
 
   const cerrar = () => setAbierto(false);
 

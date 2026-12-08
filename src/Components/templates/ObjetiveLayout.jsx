@@ -28,6 +28,7 @@ const ObjetiveLayout = ({ User_Objetive }) => {
 
   useEffect(() => {
     if (User_Objetive?.user_ObjetiveId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- carga inicial al montar; el estado de carga se fija en el efecto (ver docs §4.3, TanStack Query)
       LoadResults();
     }
   }, [User_Objetive]);

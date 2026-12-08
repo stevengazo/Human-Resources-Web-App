@@ -1,6 +1,7 @@
 import { CheckCircle2, Clock, XCircle } from 'lucide-react';
 
 /** Estados de una acción de personal. */
+// eslint-disable-next-line react-refresh/only-export-components -- constante exportada junto al componente; moverla implica tocar sus importadores (deuda de Fast Refresh)
 export const ACTION_STATUS = {
   PENDING: 'Pendiente',
   APPROVED: 'Aprobada',
@@ -31,12 +32,14 @@ const ESTILOS = {
  * Las acciones creadas antes de que existiera el campo `status` no lo traen;
  * en ese caso se deduce de `approvedBy`, igual que hace el backend.
  */
+// eslint-disable-next-line react-refresh/only-export-components -- constante exportada junto al componente; moverla implica tocar sus importadores (deuda de Fast Refresh)
 export const estadoDeAccion = (accion) => {
   if (accion?.status) return accion.status;
   return accion?.approvedBy ? ACTION_STATUS.APPROVED : ACTION_STATUS.PENDING;
 };
 
 /** Clase del borde lateral que colorea la tarjeta según el estado. */
+// eslint-disable-next-line react-refresh/only-export-components -- constante exportada junto al componente; moverla implica tocar sus importadores (deuda de Fast Refresh)
 export const bordeDeEstado = (estado) =>
   (ESTILOS[estado] ?? ESTILOS[ACTION_STATUS.PENDING]).borde;
 
