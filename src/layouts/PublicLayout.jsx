@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { MotionConfig } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
 import { Outlet, useLocation } from 'react-router-dom';
 import PublicNavBar from '../Components/organisms/marketing/PublicNavBar';
@@ -36,6 +37,10 @@ const jsonLd = {
  *
  * Al navegar sube al inicio; si la URL trae `#ancla`, hace scroll a esa
  * sección compensando la altura de la barra fija.
+ *
+ * `MotionConfig reducedMotion="user"`: si el sistema pide menos movimiento,
+ * framer-motion quita los desplazamientos de todo el sitio público y deja
+ * solo los fundidos.
  */
 const PublicLayout = () => {
   const { pathname, hash } = useLocation();
@@ -52,19 +57,21 @@ const PublicLayout = () => {
   }, [pathname, hash]);
 
   return (
-    <div className="flex min-h-screen flex-col bg-canvas">
-      <Helmet>
-        <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
-      </Helmet>
+    <MotionConfig reducedMotion="user">
+      <div className="flex min-h-screen flex-col bg-canvas">
+        <Helmet>
+          <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
+        </Helmet>
 
-      <PublicNavBar />
+        <PublicNavBar />
 
-      <main className="flex-1">
-        <Outlet />
-      </main>
+        <main className="flex-1">
+          <Outlet />
+        </main>
 
-      <PublicFooter />
-    </div>
+        <PublicFooter />
+      </div>
+    </MotionConfig>
   );
 };
 

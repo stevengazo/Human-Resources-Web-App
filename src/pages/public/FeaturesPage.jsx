@@ -1,10 +1,10 @@
-import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 
 import SectionHeading from '../../Components/molecules/marketing/SectionHeading';
 import FeatureCard from '../../Components/molecules/marketing/FeatureCard';
 import CtaButton from '../../Components/molecules/marketing/CtaButton';
 import Reveal from '../../Components/molecules/marketing/Reveal';
+import { retardoEscalonado } from '../../utils/motion';
 import CtaBanner from '../../Components/organisms/marketing/CtaBanner';
 import Seo from '../../Components/Seo';
 
@@ -30,36 +30,33 @@ const FeaturesPage = () => {
         />
 
         <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-          >
-            <SectionHeading
-              eyebrow="Características"
-              title={`${MODULOS.length} módulos que trabajan como uno solo`}
-              subtitle="No son sistemas separados pegados con reportes: el expediente, la planilla y el desempeño comparten la misma información."
-            />
-          </motion.div>
+          <SectionHeading
+            entrance
+            eyebrow="Características"
+            title={`${MODULOS.length} módulos que trabajan como uno solo`}
+            subtitle="No son sistemas separados pegados con reportes: el expediente, la planilla y el desempeño comparten la misma información."
+          />
 
-          {/* Índice de áreas */}
-          <nav
-            aria-label="Áreas del sistema"
-            className="mt-10 flex flex-wrap justify-center gap-2"
-          >
-            {GRUPOS_MODULOS.map((grupo) => (
-              <a
-                key={grupo.id}
-                href={`#${grupo.id}`}
-                className="rounded-full border border-stroke-soft bg-canvas px-4 py-1.5
+          {/* Índice de áreas: llega con la ola del encabezado */}
+          <Reveal delay={0.22}>
+            <nav
+              aria-label="Áreas del sistema"
+              className="mt-10 flex flex-wrap justify-center gap-2"
+            >
+              {GRUPOS_MODULOS.map((grupo) => (
+                <a
+                  key={grupo.id}
+                  href={`#${grupo.id}`}
+                  className="rounded-full border border-stroke-soft bg-canvas px-4 py-1.5
                            text-sm font-semibold text-ink-secondary transition-colors
                            hover:border-brand hover:bg-brand-tint hover:text-brand
                            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-              >
-                {grupo.titulo}
-              </a>
-            ))}
-          </nav>
+                >
+                  {grupo.titulo}
+                </a>
+              ))}
+            </nav>
+          </Reveal>
         </div>
       </section>
 
@@ -94,7 +91,7 @@ const FeaturesPage = () => {
 
               <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
                 {modulos.map((modulo, i) => (
-                  <Reveal key={modulo.titulo} delay={(i % 3) * 0.08}>
+                  <Reveal key={modulo.titulo} delay={retardoEscalonado(i % 3)}>
                     <FeatureCard
                       icon={modulo.icon}
                       titulo={modulo.titulo}

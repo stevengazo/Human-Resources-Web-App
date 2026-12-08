@@ -1,10 +1,16 @@
-import { motion } from 'framer-motion';
-import { ArrowRight, ChevronRight, Lock, RefreshCw, Server } from 'lucide-react';
+import {
+  ArrowRight,
+  ChevronRight,
+  Lock,
+  RefreshCw,
+  Server,
+} from 'lucide-react';
 
 import SectionHeading from '../../Components/molecules/marketing/SectionHeading';
 import StepCard from '../../Components/molecules/marketing/StepCard';
 import CtaButton from '../../Components/molecules/marketing/CtaButton';
 import Reveal from '../../Components/molecules/marketing/Reveal';
+import { retardoEscalonado } from '../../utils/motion';
 import CtaBanner from '../../Components/organisms/marketing/CtaBanner';
 import Seo from '../../Components/Seo';
 
@@ -82,17 +88,12 @@ const HowItWorksPage = () => {
         />
 
         <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-          >
-            <SectionHeading
-              eyebrow="Cómo funciona"
-              title="De la hoja de cálculo al sistema, en una semana"
-              subtitle="La implementación la hacemos con tu equipo, no sobre tu equipo. Este es el camino completo."
-            />
-          </motion.div>
+          <SectionHeading
+            entrance
+            eyebrow="Cómo funciona"
+            title="De la hoja de cálculo al sistema, en una semana"
+            subtitle="La implementación la hacemos con tu equipo, no sobre tu equipo. Este es el camino completo."
+          />
         </div>
       </section>
 
@@ -112,7 +113,7 @@ const HowItWorksPage = () => {
 
           <div>
             {PASOS.map((paso, i) => (
-              <Reveal key={paso.titulo} delay={i * 0.06}>
+              <Reveal key={paso.titulo} delay={retardoEscalonado(i)}>
                 <StepCard
                   numero={i + 1}
                   icon={paso.icon}
@@ -140,7 +141,7 @@ const HowItWorksPage = () => {
 
           <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {FLUJO.map((paso, i) => (
-              <Reveal key={paso.titulo} delay={i * 0.08}>
+              <Reveal key={paso.titulo} delay={retardoEscalonado(i)}>
                 <li className="relative h-full rounded-xl border border-stroke-soft bg-surface p-6 shadow-sm">
                   <span
                     className="grid h-8 w-8 place-items-center rounded-lg
@@ -187,7 +188,7 @@ const HowItWorksPage = () => {
             const Icon = bloque.icon;
 
             return (
-              <Reveal key={bloque.titulo} delay={i * 0.06}>
+              <Reveal key={bloque.titulo} delay={retardoEscalonado(i)}>
                 <div className="h-full rounded-xl border border-stroke-soft bg-surface p-6 shadow-sm">
                   <div
                     className="mb-4 grid h-11 w-11 place-items-center rounded-lg
@@ -253,7 +254,7 @@ const HowItWorksPage = () => {
               const Icon = item.icon;
 
               return (
-                <Reveal key={item.titulo} delay={i * 0.08}>
+                <Reveal key={item.titulo} delay={retardoEscalonado(i)}>
                   <div className="h-full rounded-xl border border-stroke-soft bg-surface p-6 shadow-sm">
                     <Icon size={24} className="text-brand" strokeWidth={1.8} />
 

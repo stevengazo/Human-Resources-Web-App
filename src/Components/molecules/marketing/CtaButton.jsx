@@ -23,7 +23,8 @@ const CtaButton = ({
   ...props
 }) => {
   const base = `inline-flex items-center justify-center gap-2 rounded-lg font-semibold
-    transition-all duration-150 whitespace-nowrap
+    transition-[transform,background-color,border-color,color,box-shadow,filter] duration-150 ease-out
+    active:scale-[0.97] motion-reduce:active:scale-100 whitespace-nowrap
     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2`;
 
   const sizes = {

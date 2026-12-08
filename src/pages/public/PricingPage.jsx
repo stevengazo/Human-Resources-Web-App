@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
 import { Check, Minus } from 'lucide-react';
 
 import SectionHeading from '../../Components/molecules/marketing/SectionHeading';
 import PricingCard from '../../Components/molecules/marketing/PricingCard';
 import FaqItem from '../../Components/molecules/marketing/FaqItem';
 import Reveal from '../../Components/molecules/marketing/Reveal';
+import { retardoEscalonado } from '../../utils/motion';
 import CtaBanner from '../../Components/organisms/marketing/CtaBanner';
 import Seo from '../../Components/Seo';
 
@@ -64,58 +64,55 @@ const PricingPage = () => {
         />
 
         <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-          >
-            <SectionHeading
-              eyebrow="Precios"
-              title="Pagas por colaborador activo"
-              subtitle="Sin costo de instalación ni licencias por módulo. Puedes cambiar de plan cuando lo necesites."
-            />
-          </motion.div>
+          <SectionHeading
+            entrance
+            eyebrow="Precios"
+            title="Pagas por colaborador activo"
+            subtitle="Sin costo de instalación ni licencias por módulo. Puedes cambiar de plan cuando lo necesites."
+          />
 
-          {/* Interruptor mensual / anual */}
-          <div className="mt-10 flex flex-col items-center gap-3">
-            <div
-              role="group"
-              aria-label="Periodicidad de pago"
-              className="inline-flex rounded-lg border border-stroke-soft bg-canvas p-1"
-            >
-              <button
-                type="button"
-                onClick={() => setAnual(false)}
-                aria-pressed={!anual}
-                className={`rounded-md px-4 py-1.5 text-sm font-semibold transition-colors
+          {/* Interruptor mensual / anual: llega con la ola del encabezado */}
+          <Reveal delay={0.22}>
+            <div className="mt-10 flex flex-col items-center gap-3">
+              <div
+                role="group"
+                aria-label="Periodicidad de pago"
+                className="inline-flex rounded-lg border border-stroke-soft bg-canvas p-1"
+              >
+                <button
+                  type="button"
+                  onClick={() => setAnual(false)}
+                  aria-pressed={!anual}
+                  className={`rounded-md px-4 py-1.5 text-sm font-semibold transition-colors
                   ${
                     !anual
                       ? 'bg-surface text-ink shadow-sm'
                       : 'text-ink-muted hover:text-ink'
                   }`}
-              >
-                Mensual
-              </button>
+                >
+                  Mensual
+                </button>
 
-              <button
-                type="button"
-                onClick={() => setAnual(true)}
-                aria-pressed={anual}
-                className={`rounded-md px-4 py-1.5 text-sm font-semibold transition-colors
+                <button
+                  type="button"
+                  onClick={() => setAnual(true)}
+                  aria-pressed={anual}
+                  className={`rounded-md px-4 py-1.5 text-sm font-semibold transition-colors
                   ${
                     anual
                       ? 'bg-surface text-ink shadow-sm'
                       : 'text-ink-muted hover:text-ink'
                   }`}
-              >
-                Anual
-              </button>
-            </div>
+                >
+                  Anual
+                </button>
+              </div>
 
-            <p className="text-xs font-semibold text-accent-strong">
-              Con pago anual obtienes dos meses de descuento
-            </p>
-          </div>
+              <p className="text-xs font-semibold text-accent-strong">
+                Con pago anual obtienes dos meses de descuento
+              </p>
+            </div>
+          </Reveal>
         </div>
       </section>
 
@@ -123,7 +120,11 @@ const PricingPage = () => {
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
         <div className="grid items-stretch gap-6 lg:grid-cols-3 lg:gap-8">
           {PLANES.map((plan, i) => (
-            <Reveal key={plan.id} delay={i * 0.08} className="h-full">
+            <Reveal
+              key={plan.id}
+              delay={retardoEscalonado(i)}
+              className="h-full"
+            >
               <PricingCard plan={plan} anual={anual} />
             </Reveal>
           ))}
@@ -155,7 +156,10 @@ const PricingPage = () => {
 
                 <thead className="bg-surface-alt text-ink-secondary">
                   <tr>
-                    <th scope="col" className="px-5 py-3 text-left font-semibold">
+                    <th
+                      scope="col"
+                      className="px-5 py-3 text-left font-semibold"
+                    >
                       Funcionalidad
                     </th>
                     {PLANES.map((plan) => (

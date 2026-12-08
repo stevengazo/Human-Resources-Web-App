@@ -12,8 +12,8 @@ const FeatureCard = ({ icon: Icon, titulo, descripcion, detalles }) => {
   return (
     <article
       className="group relative h-full overflow-hidden rounded-xl border border-stroke-soft
-                 bg-surface p-6 shadow-sm transition-all duration-200
-                 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-lg"
+                 bg-surface p-6 shadow-sm transition-[transform,border-color,box-shadow] duration-200 ease-out
+                 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 hover:border-brand-200 hover:shadow-lg"
     >
       {/* Franja de acento que aparece al pasar el mouse */}
       <span
